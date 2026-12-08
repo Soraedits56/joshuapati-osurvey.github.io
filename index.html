@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Survey</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;700;800;900&display=swap');
+  :root{--pink:#ff75a9;--hot:#ff3f89;--cream:#fff8ef;--ink:#542b49;--mint:#a9f0d1}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;overflow-x:hidden;background:#241b3d;color:var(--cream);font-family:Nunito,system-ui,sans-serif}
+  /* Animated pixel-night background */
+  .sky{position:fixed;inset:0;z-index:-2;overflow:hidden;background:linear-gradient(#211b3b 0%,#49315e 55%,#9b527d 100%)}
+  .stars{position:absolute;inset:0;background-image:radial-gradient(#fff 1.3px,transparent 1.5px),radial-gradient(#ffd6e7 1px,transparent 1.5px);background-size:73px 73px,113px 113px;background-position:0 0,35px 21px;animation:twinkle 3s steps(2) infinite alternate}
+  .moon{position:absolute;right:12%;top:10%;width:74px;height:74px;background:#fff0bb;box-shadow:0 0 0 8px #fff0bb22,0 0 40px #ffe4a6;border-radius:50%;image-rendering:pixelated}
+  .pixel-cloud{position:absolute;width:130px;height:28px;background:#f5a7c5;opacity:.45;box-shadow:20px -15px 0 -3px #f5a7c5,45px -8px 0 #f5a7c5,75px -17px 0 -2px #f5a7c5;animation:cloud 24s linear infinite}
+  .cloud1{top:28%;left:-180px}.cloud2{top:62%;left:-240px;animation-delay:-12s;transform:scale(.7)}
+  .ground{position:absolute;bottom:0;width:100%;height:70px;background:repeating-linear-gradient(90deg,#315a55 0 16px,#3d6c5d 16px 32px);border-top:8px solid #6c9b72}
+  .ground:before{content:"";position:absolute;top:-18px;left:0;width:100%;height:12px;background:repeating-linear-gradient(90deg,#8fc58a 0 16px,#6caa7b 16px 32px)}
+  @keyframes twinkle{to{opacity:.45}}@keyframes cloud{to{left:110%}}
+  .wrap{width:min(680px,92vw);margin:0 auto;padding:42px 0 110px;min-height:100vh;display:flex;align-items:center;justify-content:center}
+  .panel{width:100%;text-align:center;background:#fff8ef;border:5px solid #fff;outline:4px solid #e88ab0;border-radius:8px;color:var(--ink);padding:clamp(22px,5vw,42px);box-shadow:10px 10px 0 #1c1732;position:relative}
+  .pixel-tag{font:10px 'Press Start 2P',monospace;color:#c45b89;line-height:1.8}
+  h1{font:clamp(17px,4vw,25px)/1.7 'Press Start 2P',monospace;margin:18px 0;color:#9e426e}
+  p{font-size:17px;line-height:1.65;margin:12px auto 22px;max-width:500px}
+  .heart{font-size:44px;display:inline-block;animation:beat 1s steps(2) infinite}
+  @keyframes beat{50%{transform:scale(1.18)}}
+  .buttons{display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap;margin-top:28px;min-height:70px}
+  button{border:0;cursor:pointer;font:800 17px Nunito,sans-serif;padding:13px 28px;border-radius:5px;transition:transform .2s,background .2s;box-shadow:0 5px 0 #a63c6b}
+  button:active{transform:translateY(4px);box-shadow:0 1px 0 #a63c6b}
+  .yes{background:#ff6fa6;color:white;position:relative;z-index:2}
+  .no{background:#d8d0dc;color:#584b60;box-shadow:0 5px 0 #91839a}
+  .no.gone{display:none}
+  .step{display:none}.step.active{display:block;animation:appear .45s ease both}
+  @keyframes appear{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+  .progress{height:9px;background:#f0d6e1;border-radius:20px;margin:0 auto 25px;max-width:330px;overflow:hidden}
+  .progress span{display:block;height:100%;background:#ff75a9;width:0;transition:width .4s}
+  .question{font:clamp(13px,3vw,17px)/1.8 'Press Start 2P',monospace;color:#9e426e;margin:18px 0}
+  label{display:block;text-align:left;font-weight:800;margin:18px auto 7px;max-width:380px}
+  input,select{width:min(380px,100%);padding:14px;border:2px solid #edb6ce;border-radius:5px;background:white;color:#542b49;font:700 16px Nunito,sans-serif;outline:none}
+  input:focus,select:focus{border-color:#ff5d9a;box-shadow:0 0 0 3px #ff75a933}
+  .hint{font-size:13px;color:#947286;margin-top:8px}
+  .next{background:#9b4d78;color:white;margin-top:25px;box-shadow:0 5px 0 #63304f}
+  .back{background:#e9dce4;color:#68465b;margin:25px 8px 0;box-shadow:0 5px 0 #b9a0af}
+  .result{font-weight:800;color:#a14472;background:#ffe4ee;padding:14px;border-radius:5px;margin-top:18px;display:none}
+  .pixel-flower{position:fixed;bottom:45px;left:6%;font-size:26px;opacity:.8;animation:float 3s ease-in-out infinite}
+  .pixel-flower.two{left:auto;right:7%;animation-delay:-1.5s}
+  @keyframes float{50%{transform:translateY(-10px)}}
+  @media(max-width:480px){.wrap{padding-top:24px}.panel{padding:25px 17px}.moon{width:48px;height:48px}.buttons{gap:12px}button{padding:12px 22px}}
+</style>
+</head>
+<body>
+<div class="sky"><div class="stars"></div><div class="moon"></div><div class="pixel-cloud cloud1"></div><div class="pixel-cloud cloud2"></div><div class="ground"></div></div>
+<div class="pixel-flower">🌷</div><div class="pixel-flower two">🌼</div>
+<main class="wrap">
+  <section class="panel">
+    <div class="step active" id="intro">
+      <div class="pixel-tag">♡ PLAYER 1: MY FAVORITE PERSON ♡</div>
+      <div class="heart">💗</div>
+      <h1>Can we try again and will you be my girlfriend?</h1>
+      <p>I have a very important question for you.<br>Choose wisely... hehe. ✨</p>
+      <div class="buttons">
+        <button class="yes" id="yesBtn" onclick="startSurvey()">YES! 💖</button>
+        <button class="no" id="noBtn" onclick="handleNo()">No 😶</button>
+      </div>
+      <p class="hint" id="hint">Psst... there's a correct answer. 👀</p>
+    </div>
+
+    <div class="step" id="survey1">
+      <div class="pixel-tag">♡ LOVE QUEST · 01 / 02 ♡</div>
+      <div class="progress"><span style="width:50%"></span></div>
+      <div class="heart">🗓️</div>
+      <div class="question">WHEN SHOULD OUR STORY BEGIN?</div>
+      <p>Pick the date you want us to meet</p>
+      <label for="startDate">Our special date</label>
+      <input type="date" id="startDate" required>
+      <div class="hint">You can choose today or any date that means something to us. 💕</div>
+      <button class="next" onclick="goToSchedule()">Continue ➜</button>
+    </div>
+
+    <div class="step" id="survey2">
+      <div class="pixel-tag">♡ LOVE QUEST · 02 / 02 ♡</div>
+      <div class="progress"><span style="width:100%"></span></div>
+      <div class="heart">⏰</div>
+      <div class="question">WHEN DO I GET TO SPEND TIME WITH YOU?</div>
+      <p>Choose the time that works best for our little dates or calls.</p>
+      <label for="meetTime">Preferred time</label>
+      <input type="time" id="meetTime" value="18:00" required>
+      <label for="frequency">How often should we have our time together?</label>
+      <select id="frequency">
+        <option value="Every day">Every day 💗</option>
+        <option value="A few times a week">A few times a week 🌷</option>
+        <option value="Every weekend">Every weekend ✨</option>
+        <option value="Whenever we're both free">Whenever we're both free 🫶</option>
+      </select>
+      <label for="activity">What should we do?</label>
+      <select id="activity">
+        <option>Video Call and talk for hours ☎️</option>
+        <option>Go on a date 🍓</option>
+        <option>Play mlbb together 🎮</option>
+        <option>Watch a movie 🍿</option>
+        <option>Anything, as long as we're together 💞</option>
+      </select>
+      <button class="back" onclick="showStep('survey1')">← Back</button>
+      <button class="next" onclick="finish()">Finish 💝</button>
+    </div>
+
+    <div class="step" id="done">
+      <div class="pixel-tag">♡ QUEST COMPLETE ♡</div>
+      <div class="heart">💞</div>
+      <h1>YAY! IT'S A DATE!</h1>
+      <p>Thank you for answering, my favorite person. Here's our little plan:</p>
+      <div class="result" id="summary" style="display:block"></div>
+      <p>I can't wait to make more happy memories with you. 🥹</p>
+      <div class="pixel-tag">♡ END OF DEMO · BEGINNING OF US ♡</div>
+      <button class="next" onclick="downloadAnswers()">Save our answers 💌</button>
+    </div>
+  </section>
+</main>
+<script>
+let noClicks = 0;
+function handleNo(){
+  noClicks++;
+  const yes = document.getElementById('yesBtn');
+  const no = document.getElementById('noBtn');
+  const scale = Math.min(1 + noClicks * 0.42, 4.2);
+  yes.style.transform = `scale(${scale})`;
+  yes.style.padding = `${13 + noClicks*3}px ${28 + noClicks*7}px`;
+  const messages = ["Are you sure? 🥺","Think again hehe! 💗","The YES button looks tempting...","One more click? 👀","Okay, I think you know what to do!"];
+  document.getElementById('hint').textContent = messages[Math.min(noClicks-1,messages.length-1)];
+  if(noClicks >= 5){ no.classList.add('gone'); document.getElementById('hint').textContent = "The other choice has mysteriously disappeared. 🤭"; }
+}
+function showStep(id){
+  document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function startSurvey(){
+  document.getElementById('startDate').min = '2000-01-01';
+  showStep('survey1');
+}
+function goToSchedule(){
+  const date = document.getElementById('startDate').value;
+  if(!date){alert('Choose our special date first, please! 💗');return;}
+  showStep('survey2');
+}
+function finish(){
+  const dateValue = document.getElementById('startDate').value;
+  const timeValue = document.getElementById('meetTime').value;
+  if(!timeValue){alert('Choose a time for us! 💗');return;}
+  const date = new Date(dateValue+'T00:00:00').toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
+  const time = new Date('2000-01-01T'+timeValue).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+  const frequency = document.getElementById('frequency').value;
+  const activity = document.getElementById('activity').value;
+  window.answers = {date,time,frequency,activity};
+  document.getElementById('summary').innerHTML = `<strong>Our start date:</strong> ${date}<br><strong>Our time:</strong> ${time}<br><strong>How often:</strong> ${frequency}<br><strong>Our plan:</strong> ${activity}`;
+  showStep('done');
+}
+function downloadAnswers(){
+  if(!window.answers)return;
+  const a=window.answers;
+  const text=`Our little plan 💗\nStart date: ${a.date}\nPreferred time: ${a.time}\nFrequency: ${a.frequency}\nActivity: ${a.activity}\n\nMade with love.`;
+  const blob=new Blob([text],{type:'text/plain'});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('a');link.href=url;link.download='our-little-plan.txt';link.click();
+  URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
